@@ -1,0 +1,44 @@
+// Readora 1.6 local neural voice integration; loaded before app.js.
+const KOKORO_VOICES=[['af_heart','Heart','US','Female'],['af_bella','Bella','US','Female'],['af_nicole','Nicole','US','Female'],['af_sarah','Sarah','US','Female'],['af_sky','Sky','US','Female'],['af_nova','Nova','US','Female'],['am_michael','Michael','US','Male'],['am_adam','Adam','US','Male'],['am_echo','Echo','US','Male'],['bf_emma','Emma','UK','Female'],['bf_isabella','Isabella','UK','Female'],['bm_george','George','UK','Male'],['bm_lewis','Lewis','UK','Male']];
+let kWorker=null,kJobs=new Map(),kSequence=0,kReady=false,kLoading=false,kStatus='Not loaded in this session',kPrepared=new Set(),kNext=null,kAudioContext=null,kSource=null,kResume=null;
+try{kPrepared=new Set(JSON.parse(localStorage.getItem('readora-kokoro-voices')||'[]'))}catch{}
+function kReport(s){kStatus=s;const el=$('kokoroStatus');if(el)el.textContent=s;}
+function kReset(reason){if(kWorker)kWorker.terminate();kWorker=null;kReady=false;kLoading=false;for(const j of kJobs.values()){clearTimeout(j.timer);j.reject(Error(reason))}kJobs.clear();kNext=null;kReport(reason)}
+function kRequest(type,options={}){
+  if(!['http:','https:'].includes(location.protocol))return Promise.reject(Error('For AI voices, open Readora through HTTPS or START-LOCAL.bat. Device voices still work from index.html.'));
+  if(!window.Worker||!window.WebAssembly)return Promise.reject(Error('This browser cannot run the local AI engine. Try another browser or Device voices.'));
+  if(!kWorker){try{kWorker=new Worker(new URL('./kokoro-worker.js?v=1.6',location.href),{type:'module'});}catch(e){return Promise.reject(e)}
+    kWorker.onmessage=({data:m})=>{if(m.type==='progress'){kReport(m.message);return}const j=kJobs.get(m.id);if(!j)return;clearTimeout(j.timer);kJobs.delete(m.id);if(m.type==='done'){kReady=true;kLoading=false;kReport('AI engine loaded in this session.');j.resolve(m.blob)}else{kLoading=false;kReport(m.message);j.reject(Error(m.message))}};
+    kWorker.onerror=e=>{kReset(e.message||'AI runtime could not start. Check connection and browser support.')};
+  }
+  return new Promise((resolve,reject)=>{const id=++kSequence;const timer=setTimeout(()=>kReset('AI engine timed out. Retry with internet or use Device voices.'),300000);kJobs.set(id,{resolve,reject,timer});try{kWorker.postMessage({id,type,...options})}catch(e){clearTimeout(timer);kJobs.delete(id);reject(e)}});
+}
+function kVoice(){return KOKORO_VOICES.some(v=>v[0]===prefs.kVoice)?prefs.kVoice:'af_heart'}
+function kOptions(text){return {text,voice:kVoice(),speed:Math.max(.5,Math.min(2,Number(prefs.rate)||1))}}
+function kKey(o){return JSON.stringify([o.text,o.voice,o.speed])}
+function kMark(voice){kPrepared.add(voice);try{localStorage.setItem('readora-kokoro-voices',JSON.stringify([...kPrepared]))}catch{}}
+async function kGenerate(o){const blob=await kRequest('generate',o);kMark(o.voice);return blob}
+function kClip(o){const key=kKey(o);if(kNext?.key===key){const p=kNext.promise;kNext=null;return p}kNext=null;return kGenerate(o)}
+function kPreload(token){if(!prefs.kPreload||!playing||token!==speechToken||sentence>=sentences.length-1)return;const o=kOptions(spokenSentence(sentence+1));if(!o.text)return;const key=kKey(o);if(kNext?.key===key)return;const promise=kGenerate(o);promise.catch(()=>{if(kNext?.promise===promise)kNext=null});kNext={key,promise}}
+function kUnlock(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;if(!kAudioContext||kAudioContext.state==='closed')kAudioContext=new AC();if(kAudioContext.state!=='running')kAudioContext.resume().catch(()=>{});}catch{}}
+function kStop(){if(kSource){try{kSource.onended=null;kSource.stop();kSource.disconnect()}catch{}kSource=null}kResume=null;kNext=null;}
+function kStartBuffer(buffer,token,onEnd,preview){if(token!==speechToken)return;const s=kAudioContext.createBufferSource();s.buffer=buffer;s.connect(kAudioContext.destination);kSource=s;s.onended=()=>{if(kSource===s){kSource=null;try{s.disconnect()}catch{}if(token===speechToken)onEnd?.()}};s.start();if(!preview){updateHighlight();remember();kPreload(token)}}
+async function playKokoro(text,token,onEnd,preview){try{
+  if(!preview){updateHighlight();$('nowStatus').textContent='Preparing local AI narration…'}
+  kReport(kReady?'Generating local speech…':'Loading model on this device…');
+  const blob=await kClip(kOptions(text));if(token!==speechToken)return;
+  kUnlock();if(!kAudioContext)throw Error('Audio playback is not supported by this browser.');
+  const buffer=await kAudioContext.decodeAudioData(await blob.arrayBuffer());if(token!==speechToken)return;
+  if(kAudioContext.state==='running'){kStartBuffer(buffer,token,onEnd,preview);return}
+  // Some mobile browsers require a second explicit tap after async synthesis.
+  kResume=()=>{kUnlock();kAudioContext.resume().then(()=>{if(token!==speechToken)return;if(kAudioContext.state!=='running')throw Error('Playback blocked');closePanel();kResume=null;kStartBuffer(buffer,token,onEnd,preview)}).catch(()=>{stopSpeech();toast('Audio is blocked. Try another browser.')})};
+  showPanel('Audio is ready','TAP TO LISTEN',`<p>Your phone needs a tap to unlock audio playback.</p><button class="primary" id="kResume">Play generated audio</button><button id="kCancel">Cancel</button>`);bind('kResume','click',()=>kResume?.());bind('kCancel','click',()=>{stopSpeech();closePanel()});
+}catch(e){if(token!==speechToken)return;stopSpeech();kReport(e.message);toast('AI voice: '+e.message)}}
+function switchVoiceEngine(engine){stopSpeech();prefs.engine=engine;savePrefs();voicePanel()}
+function voiceEngineTabs(){return `<div class="option-row voice-engines">${[['device','Device'],['kokoro','Readora AI'],['azure','Azure']].map(([v,l])=>`<button data-engine-choice="${v}" class="${prefs.engine===v?'chosen':''}">${l}</button>`).join('')}</div>`}
+function wireEngineTabs(){$$('[data-engine-choice]').forEach(b=>b.onclick=()=>switchVoiceEngine(b.dataset.engineChoice))}
+function kokoroPanel(){showPanel('Narration studio','READORA AI / LOCAL NARRATORS',`${voiceEngineTabs()}<p>Same English narrator choices on compatible phones, tablets and PCs. No account or API key. The model and voice files download on first use; keep this tab open during setup.</p><label>AI narrator<select id="kokoroVoice">${KOKORO_VOICES.map(([id,name,accent,gender])=>`<option value="${id}">${name} · ${accent} · ${gender}</option>`).join('')}</select></label><div class="option-row"><button class="secondary" id="kPrepare">${icon('download')} Prepare selected voice</button><button class="primary" id="kPreview">${icon('play')} Preview voice</button></div><p role="status" id="kokoroStatus" aria-live="polite">${esc(kStatus)}</p><p id="kCacheNote">Prepared voices: ${kPrepared.size}. Cached assets can be evicted; test offline before travel.</p><label>Speed <span id="kRateValue">${Number(prefs.rate).toFixed(2)}×</span><input type="range" id="kRate" min=".5" max="2" step=".05" value="${Math.min(2,prefs.rate)}"></label><label><input type="checkbox" id="kPreload" ${prefs.kPreload?'checked':''}> Prepare the next sentence during playback</label><button id="openPauses" class="secondary">Smart pauses & page numbers</button><button id="kRelease" class="secondary">Release AI engine memory</button><p>Initial download can be large (allow a few hundred MB of free storage). English voices only in this library. Speed is supported; pitch and emotional style controls remain in Device/Azure. Offline works only if model, runtime and selected voice files remain cached. Slower phones may have gaps between sentences.</p>`);
+  wireEngineTabs();$('kokoroVoice').value=kVoice();bind('openPauses','click',pausePanel);bind('kokoroVoice','change',e=>{stopSpeech();prefs.kVoice=e.target.value;savePrefs()});bind('kRate','input',e=>{prefs.rate=+e.target.value;$('kRateValue').textContent=prefs.rate.toFixed(2)+'×';$('speedBtn').textContent=prefs.rate.toFixed(1)+'×';savePrefs()});bind('kPreload','change',e=>{prefs.kPreload=e.target.checked;savePrefs()});bind('kRelease','click',()=>{stopSpeech();kReset('AI engine released. Cached files are retained.')});
+  bind('kPrepare','click',async()=>{const btn=$('kPrepare'),voice=kVoice();btn.disabled=true;try{stopSpeech();kReport('Preparing selected voice…');try{await navigator.storage?.persist?.()}catch{}await kGenerate({text:'Welcome to Readora.',voice,speed:1});kReport('Voice generated successfully. Test with internet off to confirm offline access.');if($('kCacheNote'))$('kCacheNote').textContent=`Prepared voices: ${kPrepared.size}. Cached assets can be evicted.`}catch(e){kReport('Setup failed: '+e.message)}finally{btn.disabled=false}});
+  bind('kPreview','click',()=>{stopSpeech();kUnlock();playKokoro('Welcome to Readora. Every story has a rhythm. Shall we begin?',++speechToken,null,true)});
+}

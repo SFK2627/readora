@@ -1,5 +1,6 @@
-Readora v1.4
-PASS: node syntax checks for app.js and vocabulary.js.
-PASS: 19/19 existing text/paragraph regression tests (test fixture updated for optional lookup markup).
-PASS: isolated Chromium interface with inline assets, simulated device voices, storage and dictionary response: toggle, unchanged paragraph text, word popup, English word and meaning plus Filipino speech dispatch, save and reopen vocabulary, mocked online lookup, pause/resume current sentence, toggle off. Reader action controls fit 320/390/768/1366px. No uncaught page errors in tested flow.
-NOT VERIFIED: real speech output, live external dictionary response (DNS unavailable), real IndexedDB persistence and offline PWA, actual uploaded PDFs/OCR/Azure integration. Direct file navigation blocked by test browser administrator policy. No claims of live end-to-end tests.
+Readora v1.6
+PASS: node --check app.js, kokoro.js, kokoro-worker.js, sw.js
+PASS: 27/27 existing text-processing regression tests
+PASS: isolated Chromium UI at 320/390/768/1366 widths; vocabulary, numbered title, page filter, pause controls
+PASS: simulated device refresh, engine switch, voice selection, prepare, preview, narration, preloading and stop
+NOT VERIFIED: live Kokoro model/runtime downloads, real voice audio, offline cache after restart, physical Android/iOS device. External CDN DNS not available.
