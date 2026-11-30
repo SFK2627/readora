@@ -1,3 +1,10 @@
+READORA v1.7 — Continuous AI audio buffer
+
+Changes from v1.6: starts as soon as the first clip is ready, prepares and decodes up to six following sentences during playback, reuses already-decoded clips in the current session, and primes the new page during its normal pause after rendering. Sentence/heading/paragraph pauses and existing highlighting remain intact. Speculative generation is serial and stops scheduling new work after pause/seek. One already-running speculative job may finish. Cache is limited to 48 decoded clips or 48 MiB and keyed by text, voice and speed. The Voice Studio continuous buffer setting should be enabled. No full-book upfront wait is required. Real synthesis speed depends on the device: if generation is slower than playback, buffering is still possible. The initial model download and initialization remain necessary.
+
+Testing: 27 text regression tests and 8 mocked audio-buffer tests passed, plus JavaScript syntax checks. Actual Kokoro synthesis speed, mobile playback and offline operation were not measured for v1.7.
+
+--- v1.6 reference ---
 READORA v1.6 — Universal AI Voice Engine (integration preview)
 
 Start with START-LOCAL.bat (Python required) or host on HTTPS such as GitHub Pages.

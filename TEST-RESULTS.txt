@@ -1,6 +1,39 @@
-Readora v1.6
-PASS: node --check app.js, kokoro.js, kokoro-worker.js, sw.js
-PASS: 27/27 existing text-processing regression tests
-PASS: isolated Chromium UI at 320/390/768/1366 widths; vocabulary, numbered title, page filter, pause controls
-PASS: simulated device refresh, engine switch, voice selection, prepare, preview, narration, preloading and stop
-NOT VERIFIED: live Kokoro model/runtime downloads, real voice audio, offline cache after restart, physical Android/iOS device. External CDN DNS not available.
+Readora v1.7 validation
+PASS JS syntax
+PASS wrapped lines are spoken continuously
+PASS long sentence remains intact
+PASS abbreviations, decimals, questions and exclamations
+PASS explicit blank line preserved even without punctuation
+PASS true paragraphs and sentence grouping
+PASS printed hyphen preserved; discretionary soft hyphen removed
+PASS font-size heading and paragraph gap are independent blocks
+PASS same leading with first-line indent
+PASS vertical gap without punctuation survives
+PASS same paragraph across a full-width sentence-ending line
+PASS short end line and next paragraph
+PASS bullet markers and hanging continuation stay grouped
+PASS two columns in reading order instead of across rows
+PASS punctuation attaches to preceding fragment
+PASS cross-page narration does not move text between pages
+PASS indented new paragraph is not swallowed by page continuation
+PASS isolated page label and repeated header
+PASS heading and indented paragraph HTML
+PASS paragraph pause only at block boundary
+PASS numbered bold/italic heading and normal explanation (screenshot-style)
+PASS numbered heading recognized when PDF font IDs are opaque
+PASS small gap after a full line splits paragraphs
+PASS marginal page number with different printed numbering is isolated and skipped
+PASS number in body is retained
+PASS number-only page label can be removed
+PASS OCR numbered heading with repeated subject stays separate
+PASS chapter and page pauses use configured timing
+27 tests passed.
+PASS deduplicates in-flight generation
+PASS six decoded clips ahead
+PASS ready audio replay avoids generation and decode
+PASS rolling refill
+PASS stop prevents further speculative requests
+PASS next page primed during pause
+PASS changed speed generates distinct clip
+PASS bounded decoded cache
+LIMITATION: Mock audio tests only. Real model speed and physical device performance unverified.
