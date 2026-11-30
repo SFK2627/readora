@@ -1,5 +1,4 @@
-Readora v1.7 — Continuous Audio Queue
-PASS: syntax checks app.js, kokoro.js, kokoro-worker.js, sw.js
-PASS: 27 existing PDF text-processing regression tests.
-PASS: 9 simulated audio queue tests (initial buffer, rolling bounded queue, deduplication, replenishment, next page warmup, seek, full-page mode, quick mode, cancellation).
-NOT VERIFIED: live Kokoro model download, WebGPU availability and performance, real audio playback, physical Android/iOS, offline cache persistence, real PDF page warmup, browser layout after update. Azure and device speech engines unchanged. No performance benchmark claimed.
+JavaScript syntax (app, vocabulary, service worker): PASS
+PDF processing regression: 27/27 PASS
+Chromium isolated browser tests: PASS — migration, empty voice list English mode, refreshed explicit voice, independent system default, reported error, silent-start timeout, narration advance/stop, vocabulary speech, actual WAV media playback end event, 4 viewport widths, no uncaught JS errors.
+Speech API callbacks were mocked. Physical Android/iOS voices, audibility, actual PDF import and live service-worker upgrade were not verified in this environment.
