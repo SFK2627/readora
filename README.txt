@@ -1,10 +1,3 @@
-READORA v1.7 — Continuous AI audio buffer
-
-Changes from v1.6: starts as soon as the first clip is ready, prepares and decodes up to six following sentences during playback, reuses already-decoded clips in the current session, and primes the new page during its normal pause after rendering. Sentence/heading/paragraph pauses and existing highlighting remain intact. Speculative generation is serial and stops scheduling new work after pause/seek. One already-running speculative job may finish. Cache is limited to 48 decoded clips or 48 MiB and keyed by text, voice and speed. The Voice Studio continuous buffer setting should be enabled. No full-book upfront wait is required. Real synthesis speed depends on the device: if generation is slower than playback, buffering is still possible. The initial model download and initialization remain necessary.
-
-Testing: 27 text regression tests and 8 mocked audio-buffer tests passed, plus JavaScript syntax checks. Actual Kokoro synthesis speed, mobile playback and offline operation were not measured for v1.7.
-
---- v1.6 reference ---
 READORA v1.6 — Universal AI Voice Engine (integration preview)
 
 Start with START-LOCAL.bat (Python required) or host on HTTPS such as GitHub Pages.
@@ -60,3 +53,13 @@ v1.5 — Intelligent Document & Narration Engine
 - Improved paragraph detection using small vertical gaps, indentation, short completed lines and numbered title/font transitions. Numbered headings are separate speech units even without punctuation. Normal list continuations and ordinary line wraps remain grouped where detected.
 - Cross-page sentence continuation remains available; page transitions get a longer pause when a sentence does not span pages.
 - Formatting recognition is heuristic, not guaranteed for all PDFs. Actual scanned recognition and live audio have not been verified in this environment. Existing library, vocabulary, notes, and settings remain in the same origin's storage. Update files on the same hosting address to retain data.
+
+VERSION 1.7 — CONTINUOUS AUDIO QUEUE
+Update all files together on the same HTTPS site (or local server), then reload. The service worker shell version was increased. Your library database and existing preferences are unchanged.
+Voice Studio > Readora AI > Playback buffering:
+- Smooth: waits for approximately 12 seconds of decoded audio (or the remaining page), then generates up to roughly 45 seconds / 16 clips ahead. On underflow it refills before resuming.
+- Quick start: begins with the first ready clip; keeps up to roughly 20 seconds ahead.
+- Prepare whole page: generates all remaining sentences on this page before playback; can take longer. No additional synthesis waits within that prepared page. Page transitions can still require preparation.
+Auto acceleration tries WebGPU with fp32 (larger first download) and falls back to WASM/q8 CPU when unavailable or when GPU synthesis fails. CPU mode uses the smaller model. Actual speed is hardware-dependent, not just network-dependent.
+Decoded audio is reused in a bounded in-memory cache (48 MiB target; active page buffers are separate). The first few sentences of the next page are warmed when possible. Scanned pages may require OCR first. Pause settings, sentence highlighting, PDF extraction, and vocabulary are preserved. Audio cache is not a permanent offline audiobook download.
+See TEST-RESULTS.txt for verification scope. No live performance benchmarks were possible. Device/Azure narration were not changed.
