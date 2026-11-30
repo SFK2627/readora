@@ -1,0 +1,5 @@
+Readora v1.4
+PASS: node syntax checks for app.js and vocabulary.js.
+PASS: 19/19 existing text/paragraph regression tests (test fixture updated for optional lookup markup).
+PASS: isolated Chromium interface with inline assets, simulated device voices, storage and dictionary response: toggle, unchanged paragraph text, word popup, English word and meaning plus Filipino speech dispatch, save and reopen vocabulary, mocked online lookup, pause/resume current sentence, toggle off. Reader action controls fit 320/390/768/1366px. No uncaught page errors in tested flow.
+NOT VERIFIED: real speech output, live external dictionary response (DNS unavailable), real IndexedDB persistence and offline PWA, actual uploaded PDFs/OCR/Azure integration. Direct file navigation blocked by test browser administrator policy. No claims of live end-to-end tests.
