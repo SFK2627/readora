@@ -1,4 +1,17 @@
-JavaScript syntax (app, vocabulary, service worker): PASS
-PDF processing regression: 27/27 PASS
-Chromium isolated browser tests: PASS — migration, empty voice list English mode, refreshed explicit voice, independent system default, reported error, silent-start timeout, narration advance/stop, vocabulary speech, actual WAV media playback end event, 4 viewport widths, no uncaught JS errors.
-Speech API callbacks were mocked. Physical Android/iOS voices, audibility, actual PDF import and live service-worker upgrade were not verified in this environment.
+READORA v2.2 REAL-DOCUMENT VALIDATION
+Input: user-supplied 241-page PDF; not included in this package.
+Method: inspected rendered source pages and PDF structure. Extracted glyph coordinates and real MCIDs with pdfplumber and paragraph/list group IDs with pypdf. Converted these to PDF.js-shaped text items and structure nodes for the actual Readora JS pipeline. Ran all 241 pages in Node and browser search with the adapted data; original PDF.js import/render was NOT exercised. Form XObject MCID mapping in the adapter is incomplete. These are not a full visual comparison of every page.
+
+Actual source-derived data tests:
+PASS: Page 30 (printed 15): 16 independent paragraphs, after header/footer filtering.
+PASS: Page 119 (printed 104): 4 numbered headings, 4 separate descriptions, heading pauses configured, 11 body blocks, page label absent.
+PASS: Whole-book search across 241 pages and jump to matching sentence in Chromium.
+PASS: Reader rendering at widths 320, 390, 768, 1366px.
+All 241 pages were processed by extraction adapter and layout engine without a processing exception. 206 pages exercised the tag-first path. Remaining pages used geometry fallback or had no text; this is not a count of pages with visually verified formatting.
+
+Regression tests:
+32/32 text and layout tests passed.
+7/7 search checks passed, including four viewport sizes.
+10 device voice/browser checks passed (simulated speech callbacks, real WAV media end event, not audible hardware verification).
+
+Limitations: CDN DNS/network blocked; unable to load live PDF.js library. No end-to-end native PDF.js extraction test, no physical mobile/device voice test, no OCR verification, no full-page visual equivalence guarantee. Tag-first extraction is limited to available/correct source tags; complex figures, inline styling, untagged pages and scanned documents can still differ. Original PDF mode is the unchanged visual reference. The original book and any extracted text fixtures are not distributed in the package.

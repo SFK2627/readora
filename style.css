@@ -8,3 +8,9 @@
 #wordSave.primary{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}#mobileImport.hidden{display:none!important}
 
 .reader-list-title{font-weight:700;margin-top:1.05em;margin-bottom:.35em;break-after:avoid;}
+
+/* v2.1: book search and source-aware reading */
+.printed-lines{white-space:pre-line!important}.book-search-form{display:flex;align-items:center;gap:6px}.book-search-form input{flex:1;min-width:0}.book-search-results{display:grid;gap:0;max-height:46dvh;overflow:auto;overscroll-behavior:contain}.book-search-result{display:flex;flex-direction:column;align-items:flex-start;gap:5px;white-space:normal;text-align:left;width:100%;padding:11px 3px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.book-search-result small{color:var(--muted);font-size:10px}.book-search-result span{line-height:1.5}.search-match{background:#f6d46c;color:#292319;border-radius:2px;box-decoration-break:clone;-webkit-box-decoration-break:clone}.search-hit-toolbar{display:flex;gap:6px;align-items:center;justify-content:space-between;flex-wrap:wrap}.search-hit-toolbar p{flex:1}.search-hit-toolbar button{flex-shrink:0}#bookSearchBtn.search-active{color:var(--accent);background:var(--soft)}@media(max-width:365px){.top-actions .icon{width:26px;min-width:26px}.top .crumb{min-width:0;flex:1}.top .crumb b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+.book-search-row{display:flex;align-items:center;gap:4px;border-bottom:1px solid var(--line)}.book-search-row .book-search-result{border-bottom:0;flex:1;min-width:0}.search-original{flex-shrink:0}.printed-lines .sentence{white-space:pre-line}
+
+.reading-text .reader-list-body{padding-inline-start:1.2em;text-indent:0;margin-top:0;}

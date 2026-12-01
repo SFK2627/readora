@@ -1,4 +1,4 @@
-READORA v2.0 — Device Voice Edition
+READORA v2.2 — Real PDF Layout Edition
 
 Extract all files. Open index.html for basic local testing; host over HTTPS (e.g. GitHub Pages) or run START-LOCAL.bat with Python installed for full PDF/PWA features. PDF.js and OCR still require their initial online setup. The app retains its library database name, reading progress, bookmarks, vocabulary, reader modes and smart pauses. Keep the same website origin/browser and back up your library before upgrading. Replace all published files; remove old kokoro.js and kokoro-worker.js from the repository if present. The new service worker removes old Readora Cache Storage narration caches, not the library. Old separately stored audio clips may remain on disk but are not used by this edition.
 
@@ -8,3 +8,13 @@ ANDROID: Settings > search Text-to-speech output > Preferred engine > settings g
 Official instructions: https://support.google.com/accessibility/android/answer/6006983
 
 TESTS: node TEST-TEXT.cjs; python TEST-DEVICE.py (Playwright + Chromium required). Browser tests use simulated speech callbacks and actual WAV media decoding/playback events, not real Android voice synthesis. No physical device testing was available. Actual voice choices, audio audibility and offline voice support depend on device/browser. This release does not guarantee every installed system voice is exposed or supported. Style presets adjust pace/pitch, not genuine emotion control.
+
+NEW IN v2.1: In the reader header, tap the magnifier or use Ctrl/Cmd+F. Type a word or phrase, then Find. Select a result to open the matching sentence in Reader/Read-along. The adjacent PDF icon opens the original page (not a word-level highlight in PDF mode). Reopen search for previous/next match or Clear. Search is local, case-insensitive, and capped at 500 occurrences. Image-only pages without saved OCR are not searched; run OCR on those pages first. PDF page numbers use physical page indices, not printed numbering.
+
+LAYOUT: PDF mode retains the original page. Reflow modes use embedded structural tags when available and a geometry fallback for untagged pages, with better indentation and spacing detection. Preferences > Paragraph display > Preserve printed line breaks retains extracted line breaks independently of spoken sentences. This is still responsive text reconstruction, not an exact facsimile; fonts, complex columns, tables and scans may differ.
+
+TESTS: node TEST-TEXT.cjs; python TEST-SEARCH.py; python TEST-DEVICE.py. See TEST-RESULTS.txt for the real-document checks and remaining limitations.
+
+NEW IN v2.2: The tag-first reader builds blocks from the source PDF paragraph/list identifiers before assembling visual lines, with a geometric fallback for untagged pages. Adjacent tagged paragraphs remain distinct even on the same baseline. Numbered headings and their explanation blocks are separate, with heading pauses. Repeated running headers can be identified on alternating pages. Versioned cache assets are updated.
+
+REAL-DOCUMENT TEST (optional developer tools, no book bundled): python TEST-REAL-EXTRACT.py "your-local-book.pdf" fixture.json ; python TEST-REAL-BROWSER.py fixture.json . Requires pdfplumber, pypdf, Playwright and Chromium. These tests adapt to the specific uploaded 241-page test book; other PDFs will not match its page assertions. Fixture contains document text; keep it private, and delete it when done.
